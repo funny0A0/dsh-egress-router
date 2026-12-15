@@ -8,7 +8,7 @@
 | 项 | 要求 | 检查 |
 | --- | --- | --- |
 | Node | ≥ 20 | `node -v` |
-| DSH | 桌面版 ≥ 0.2.1-rc.2 | 设置 → 关于 |
+| DSH | 桌面版 ≥ 0.3.0-rc.2 | 设置 → 关于 |
 | pnpm | 任意近期版本 | `pnpm -v` |
 | 上游代理（可选） | `http://host:port` 形式的 HTTP CONNECT 代理 | `Test-NetConnection 127.0.0.1 -Port 7897` |
 
@@ -44,7 +44,7 @@ node -e "const f='package.json',fs=require('fs'),p=JSON.parse(fs.readFileSync(f,
 如果设置了 `DSH_HOME`，把 `~/.dsh` 换成 `$DSH_HOME`。Linux 上 pnpm 的 store 可能位于
 `~/.local/share/pnpm/store`；跨文件系统安装时会退化为复制，属正常现象。
 
-重启 DSH 后打开 **设置 → 插件 → 出口路由**。
+重启 DSH 后打开 **设置 → 出口路由**（同一项也会出现在「插件管理」里本插件的页面）。
 
 ## 安装后自检
 

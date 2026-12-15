@@ -42,7 +42,7 @@
   },
   "client": {
     "loader": "window.__ModuleLoader__.load",
-    "slot": "settings.plugins.tab",
+    "slot": "settings.section",
     "exports": [
       ".",
       "./client",

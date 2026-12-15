@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
-test('client bundle registers a settings tab', () => {
+test('client bundle registers a settings section', () => {
   const source = fs.readFileSync(path.join(here, '..', 'client', 'client.js'), 'utf8')
   let loaded = null
   let registered = null
@@ -40,10 +40,11 @@ test('client bundle registers a settings tab', () => {
       register(meta, component) { registered = { meta, component } },
     },
   })
-  assert.equal(injected, 'settings.plugins.tab')
+  assert.equal(injected, 'settings.section')
   assert.ok(registered, 'settings slot was not used')
   assert.equal(registered.meta.id, 'egress-router')
-  assert.equal(registered.meta.name, 'settings.plugins.tab')
+  assert.equal(registered.meta.name, 'settings.section')
+  assert.ok(!source.includes("inject('settings.plugins.tab'") && !source.includes("name: 'settings.plugins.tab'"), 'the slot removed in DSH 0.2.2-rc.3 must not come back')
   assert.equal(registered.meta.label(), '出口路由')
   assert.equal(typeof registered.component, 'function')
 })

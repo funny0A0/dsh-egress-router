@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.14.0
+
+兼容 DSH 0.3.0-rc.2：宿主升级后「出口路由」页面消失。
+
+### 原因
+
+DSH 0.2.2-rc.3 删除了设置页的内置插件分区、两个包和 `settings.plugins.tab` slot（升级指南
+`settings-section-plugins-page`）。宿主插件本身在 0.3.0-rc.2 仍然激活：state 里
+`hostContract.webServer = exact`、3 条路由的 8791/8792/8793 监听正常。失效的只有客户端注册：
+`ctx.slots.inject('settings.plugins.tab', ...)` 永远不会被触发，所以设置里看不到这一项。
+
+### 改动
+
+- `client/client.js`：改为向 `settings.section` 注册（`id: egress-router`、`order: 120`、本地化 `label`）；
+  设置侧栏出现「出口路由」分区，插件管理里本插件的页面也显示同一项。去掉旧的槽位名与「兼容模式」。
+- `lib/routes.js` 的 `state.clientContract.slot` 与 `test/contract/api-surface.json` 快照同步改为
+  `settings.section`；`test/client.test.mjs` 断言新槽位、并断言源码不再引用已删除的槽位。
+- `package.json`：`engines.dsh: ^0.3.0-rc.2`（原先只有 peerDependencies 的 `>=0.2.1-rc.2 <0.3.0`），
+  `dsh.compatibility.dsh: >=0.3.0-rc.2 <0.4.0`、`dshReleases["0.3.0-rc.2"] = compatible`；
+  peer 依赖同步为 `^0.3.0-rc.2`。0.2.x 继续使用 0.13.1。
+- 按升级指南复核了其余用到的宿主面：`webServer.register({kind: "exact"})` 形状仍被接受（主机实测
+  `exact`），`window.__ModuleLoader__.load({id, factory})` 与 `require("react")` 仍在；React 19 只用到
+  `createElement/useState/useEffect`，没有 `ReactDOM.render`、`findDOMNode`、`defaultProps` 等已移除 API；
+  pi-ai 目录布局 `dist/providers/data/<key>.json` 未变（0.13.x 的端点解析在新宿主上仍能命中）。
+
+### 验证
+
+- `check-syntax` 29 文件 0 失败；测试 119 条 / 22 套件全绿；`check:package`、`install-smoke` 通过。
+- 真机：DSH 桌面版 0.3.0-rc.2（Node 24.22.3）上宿主插件 active，`hostContract.webServer=exact`，
+  3 条路由监听正常；安装 0.14.0 后设置页显示「出口路由」分区。
 ## 0.13.1
 
 Fix the regression 0.13.0 introduced when writing `api` for imported providers.

@@ -1434,30 +1434,23 @@ __loader.load({
     exports.apply = function (ctx) {
       var slots = ctx.slots
       if (!slots || typeof slots.register !== 'function') {
-        console.warn('[egress-router] slots API unavailable; settings tab not registered')
+        console.warn('[egress-router] slots API unavailable; settings section not registered')
         return
       }
-      // Compatibility mode: if this host lost slots.inject, registering straight on the
-      // slot name still puts the tab on screen (the probe is what told us to try).
-      if (typeof slots.inject !== 'function') {
-        try {
-          slots.register({ name: 'settings.plugins.tab', id: 'egress-router', order: 120, label: function () { return t('tab') } }, EgressPanel)
-          console.info('[egress-router] client applied without slots.inject (compatibility mode)')
-        } catch (error) {
-          console.warn('[egress-router] settings tab registration failed', error)
-        }
-        return
-      }
+      // DSH 0.2.2-rc.3 removed `settings.plugins.tab` (and the built-in plugins page). Settings
+      // pages are `settings.section` entries since then, and Plugin Manager shows the same
+      // entry on this plugin's page. Declaring it here is what makes the panel appear at all
+      // on 0.3.x (0.14.0): the old slot name simply never fires and the page stays empty.
+      var meta = { name: 'settings.section', id: 'egress-router', order: 120, label: function () { return t('tab') } }
       try {
-        slots.inject('settings.plugins.tab', function () {
-          return slots.register(
-            { name: 'settings.plugins.tab', id: 'egress-router', order: 120, label: function () { return t('tab') } },
-            EgressPanel
-          )
-        })
-        console.info('[egress-router] client applied; settings tab registered on settings.plugins.tab')
+        if (typeof slots.inject === 'function') {
+          slots.inject('settings.section', function () { return slots.register(meta, EgressPanel) })
+        } else {
+          slots.register(meta, EgressPanel)
+        }
+        console.info('[egress-router] client applied; settings section registered on settings.section')
       } catch (error) {
-        console.warn('[egress-router] settings tab registration failed', error)
+        console.warn('[egress-router] settings section registration failed', error)
       }
     }
     return module.exports

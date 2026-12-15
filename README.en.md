@@ -51,7 +51,7 @@ working only because `api.deepseek.com` is exempt.
 
 ## Install
 
-Requires **Node >= 20**, **DSH desktop >= 0.2.1-rc.2**, and `pnpm`.
+Requires **Node >= 20**, **DSH desktop >= 0.3.0-rc.2**, and `pnpm` (0.14.0; on 0.2.x stay with 0.13.1).
 
 ```powershell
 # Windows
@@ -158,10 +158,10 @@ Write operations require `POST` with `content-type: application/json`. Common er
 
 | Host | Platform | Status |
 | --- | --- | --- |
-| DSH desktop `0.2.1-rc.2` | Windows 11 (Node 24.15) | **verified on a real machine** |
-| DSH desktop `0.2.1-rc.2` | Linux / macOS (Node 20, 24) | CI only: tests + package gate + install smoke; no desktop session was driven |
-| DSH desktop `0.2.0-rc.2` | all three | not tested (the probe tries three shapes) |
-| other `0.2.x` | all three | not tested; degrades explicitly |
+| DSH desktop `0.3.0-rc.2` | Windows 11 (Node 24.22) | **verified on a real machine** (0.14.0) |
+| DSH desktop `0.3.0-rc.2` | Linux / macOS | CI only: tests + package gate + install smoke; no desktop session was driven |
+| other `0.3.x` | all three | not tested; degrades explicitly |
+| DSH desktop `0.2.1-rc.2` | Windows 11 | last supported by `0.13.1`; since 0.14.0 `engines.dsh` rejects 0.2.x |
 
 CI runs three operating systems x two Node versions (`.github/workflows/ci.yml`). The install smoke
 job packs the tarball, installs it into a clean consumer profile and boots the installed copy, which

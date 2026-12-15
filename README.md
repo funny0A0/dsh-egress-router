@@ -70,7 +70,7 @@ DSH 的传输策略是**「每个进程只有一个答案」**：`@deepseek-ai/d
 
 ## 安装
 
-前置：**Node ≥ 20**、**DSH 桌面版 ≥ 0.2.1-rc.2**、`pnpm`。
+前置：**Node ≥ 20**、**DSH 桌面版 ≥ 0.3.0-rc.2**、`pnpm`（0.14.0 起；仍在 0.2.x 请用 0.13.1）。
 
 ### Windows
 
@@ -89,7 +89,7 @@ pnpm add file:/path/to/dsh-egress-router
 ```
 
 然后在 `profiles/desktop/package.json` 的 `dsh.profile.bundles` 里加入 `"dsh-egress-router"`，
-重启 DSH。页面：**设置 → 插件 → 出口路由**。
+重启 DSH。页面：**设置 → 出口路由**（同一项也会出现在「插件管理」里本插件的页面）。
 
 安装与升级的完整说明见 [docs/install.md](docs/install.md)。
 
@@ -342,10 +342,10 @@ export DSH_TELEGRAM_PROXY=http://127.0.0.1:7897
 
 | 宿主 | 平台 | 状态 |
 | --- | --- | --- |
-| DSH 桌面版 `0.2.1-rc.2` | Windows 11（Node 24.15） | **真机实测通过** |
-| DSH 桌面版 `0.2.1-rc.2` | Linux / macOS（Node 20、24） | CI 覆盖：测试 + 打包门禁 + **安装冒烟**；未做真机桌面联调 |
-| DSH 桌面版 `0.2.0-rc.2` | 三平台 | 未实测（契约探测会尝试三种形状） |
-| 其它 `0.2.x` | 三平台 | 未实测；失败时显式降级 |
+| DSH 桌面版 `0.3.0-rc.2` | Windows 11（Node 24.22） | **真机实测通过**（0.14.0） |
+| DSH 桌面版 `0.3.0-rc.2` | Linux / macOS | CI 覆盖：测试 + 打包门禁 + **安装冒烟**；未做真机桌面联调 |
+| 其它 `0.3.x` | 三平台 | 未实测；失败时显式降级 |
+| DSH 桌面版 `0.2.1-rc.2` | Windows 11 | 最后支持版本为 `0.13.1`；0.14.0 起 `engines.dsh` 不接受 0.2.x |
 
 CI 矩阵与真机记录见 [docs/compatibility.md](docs/compatibility.md)；发布步骤与回滚演练见 [docs/RELEASE.md](docs/RELEASE.md)。
 三平台兼容的差异点（安装布局、文件名、换行、`npm` 形态）都有测试或安装冒烟固定。
@@ -425,6 +425,7 @@ scripts/        发布门禁与安装冒烟
 | 0.12.0 | 发布准备：写操作进程内串行、中转空闲超时与客户端断开释放、门禁统一 npm 解析、CRLF/含空格与中文路径/IPv6/并发用例、删除死 API |
 | 0.13.0 | 端点解析：第三方供应商未写 `baseURL` 时按「配置 → 记录 → `config.providerDefaults` → 宿主 pi-ai 目录 → 内置表」解析，行上标注来源 |
 | 0.13.1 | 修复 0.13.0 的回归：不再把宿主目录里的协议名写进 `api`（会让整条 llm-pi-ai 失效），`providerDefaults.api` 只接受三种协议，启动时自检并删掉非法 `api` |
+| 0.14.0 | 兼容 DSH 0.3.0-rc.2：设置页从已删除的 `settings.plugins.tab` 迁移到 `settings.section`；`engines.dsh: ^0.3.0-rc.2`；复核 React 19 与宿主 HTTP 契约 |
 
 完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 

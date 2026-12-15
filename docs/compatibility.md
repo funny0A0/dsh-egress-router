@@ -4,11 +4,11 @@
 
 | 宿主版本 | 平台 | 状态 | 依据 |
 | --- | --- | --- | --- |
-| 0.2.1-rc.2 | Windows 11 25H2 / Node 24.15.0 | **compatible（真机）** | 实测：监听、外科式改写、回滚、兼容补丁、机器人代理、指标、设置页、诊断包。见本页末「实测记录」 |
-| 0.2.1-rc.2 | Ubuntu 22.04+ / Node 20、24 | CI only | 每个 PR 跑完整测试、语法门禁、打包门禁与**安装冒烟**（`npm run install-smoke`） |
-| 0.2.1-rc.2 | macOS 13+（arm64 / x64）/ Node 20、24 | CI only | 同上。未做真机桌面联调，只证明代码路径与打包产物在 macOS 上可用 |
-| 0.2.0-rc.2 | Windows / Linux / macOS | unknown | 未实测。0.4.x 才加入兼容补丁机制 |
-| 0.3.x 及以后 | 全平台 | unknown | 未实测。宿主 rc 升级可能改插件契约，请按下面清单复核 |
+| 0.3.0-rc.2 | Windows 11 / Node 24.22.3 | **compatible（真机，0.14.0）** | 升级后宿主插件 active、`hostContract.webServer=exact`、3 条路由监听正常；`settings.section` 迁移后设置页恢复 |
+| 0.3.0-rc.2 | Ubuntu 22.04+ / Node 20、24 | CI only | 每个 PR 跑完整测试、语法门禁、打包门禁与**安装冒烟**（`npm run install-smoke`） |
+| 0.3.0-rc.2 | macOS 13+（arm64 / x64）/ Node 20、24 | CI only | 同上。未做真机桌面联调，只证明代码路径与打包产物在 macOS 上可用 |
+| 0.2.x | 全平台 | 0.13.1 及以前 | 0.14.0 起 `engines.dsh` 只接受 `^0.3.0-rc.2`；0.2.x 继续用 0.13.1 |
+| 0.3.x 之后 | 全平台 | unknown | 未实测。宿主 rc 升级可能改插件契约，请按下面清单复核 |
 
 `package.json` 的 `dsh.compatibility.dsh` 是**区间**，`dshReleases` 只记录**已实测**的版本。
 宿主换版本时，`dshReleases` 里没有的版本按 unknown 对待——不假装兼容。
@@ -50,7 +50,7 @@ profileRoot 少上溯一层，这三类事故它都会红，而源码树测试�
 ## 本插件依赖的宿主契约
 
 1. `hostCtx.webServer.register({ kind: 'exact', path, handler })` —— 注册设置页用的 HTTP 端点。
-2. `ctx.slots.inject('settings.plugins.tab', () => ctx.slots.register(...))` —— 注册设置标签页。
+2. `ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id, order, label }, Panel))` —— 注册设置分区（DSH 0.2.2-rc.3 删除了 `settings.plugins.tab`；设置和插件管理页面都用 `settings.section`）。
 3. `package.json` 的 `dsh.client`（`platform` / `immediately` / `inject`）与 `exports["./client"]` —— 让宿主扫描并加载客户端 bundle。
 4. `ctx.on('dispose', fn)` —— 宿主销毁插件时的收尾钩子。
 
@@ -67,7 +67,7 @@ profileRoot 少上溯一层，这三类事故它都会红，而源码树测试�
 ## 升级宿主时的检查清单
 
 1. 启动后看 `state.json` 的 `hostContract.webServer` 是否为 `exact`；不是就说明契约变了。
-2. 打开「出口路由」标签页，确认 `?op=state` 返回 200，且 `schemaOk: true`。
+2. 打开「出口路由」分区（设置侧栏或插件管理页），确认 `?op=state` 返回 200，且 `schemaOk: true`。
 3. `npm run check`、`npm test`、`npm run check:package`、`npm run install-smoke` 全绿。
 4. `test/contract/api-surface.json` 若需要改动，说明对外契约变了：同步更新 README 的接口表并升 `apiVersion`（破坏性）或只追加（兼容）。
 5. 把实测结果补进 `dshReleases` 与本页矩阵，再发布；发布步骤见 `docs/RELEASE.md`。
@@ -86,5 +86,6 @@ profileRoot 少上溯一层，这三类事故它都会红，而源码树测试�
 | 2026-10-21 | Windows 11 家庭版 10.0.26300、Node 24.15.0、DSH 0.2.1-rc.2 | 26 键 state、两条路由（gemini 8792/clash、openrouter 8791/clash）、`schemaOk=true`、诊断包脱敏、上游探测可用 |
 | 2026-10-21 | ubuntu-latest / macos-latest（GitHub Actions） | 测试与安装冒烟通过；未做桌面联调 |
 | 2026-10-22 | WSL Ubuntu 26.04、Node v22.23.4（Windows 侧解压的 Linux tarball） | 21 个测试文件全通过、`check-syntax` 26 文件 0 失败；`check:package` 在缺少 `npm` 可执行文件的解压布局里由 `scripts/npm-run.mjs` 兼容 |
+| 2026-12-14 | Windows 11、Node 24.22.3、DSH 桌面版 0.3.0-rc.2（从 0.2.1-rc.2 升级） | 升级后宿主插件仍 active（`hostContract.webServer=exact`、3 条路由与 8791/8792/8793 监听正常）；界面消失的原因是 `settings.plugins.tab` 在 0.2.2-rc.3 被删除。0.14.0 改注册 `settings.section`，客户端只使用 `createElement/useState/useEffect`，无 React 19 已移除 API |
 
 新平台接入时：先跑 `npm run install-smoke`（证明包能装、能启动），再在真机上开设置页确认标签页与按钮，最后把结果补进上表。
